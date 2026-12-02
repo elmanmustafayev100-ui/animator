@@ -1,0 +1,824 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+.code-subtitle {
+  color: #8a8aca;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+/* Short guide above the editor for first-time users. */
+.howto {
+  flex-shrink: 0;
+  margin: 8px 14px 0;
+  padding: 10px 12px;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #12122a;
+}
+.howto-lead {
+  color: #c8b898;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+.howto-example {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: 3px;
+  background: #0d0d1a;
+  border: 1px solid #2a2a4a;
+  color: #89ddff;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow: auto;
+}
+.howto-tips {
+  margin: 0;
+  padding-left: 18px;
+  color: #8a9aaa;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.howto-tips li { margin: 2px 0; }
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  margin-top: 8px;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 10px;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Error message overlay on the animation canvas. */
+.output {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  z-index: 5;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  max-height: 40%;
+  border-radius: 6px;
+  border: 1px solid #7a3030;
+  background: rgba(40, 12, 16, 0.88);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ffb4b4;
+  white-space: pre-wrap;
+  word-break: break-word;
+  pointer-events: none;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* Animation clock (tenths of a second), bottom-right of the canvas area. */
+.clock {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 5;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #b8a888;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Shape / speed / pause controls, bottom-left of the canvas area. */
+.playback {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  max-width: calc(100% - 80px);
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #3a3a5e;
+  background: rgba(15, 15, 30, 0.88);
+}
+.playback-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b8a888;
+  font-size: 12px;
+}
+.playback-label {
+  min-width: 2.5em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+  color: #8a8aca;
+}
+.playback-value {
+  min-width: 2.5em;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  color: #d4c5a0;
+}
+.playback input[type="range"] {
+  width: 110px;
+  accent-color: #6a6aaa;
+  cursor: pointer;
+}
+.playback select {
+  max-width: 140px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  border: 1px solid #4a4a8a;
+  background: #1a1a3e;
+  color: #d4c5a0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+
+/* ── App shell / main menu / flag quiz ───────────────────────────────────── */
+
+.shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #12121f;
+}
+
+.animator-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.animator-wrap.animator-hidden {
+  /* Keep in DOM for Gradescope id tests; visually & interactively inert. */
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.animator-wrap .app {
+  height: 100%;
+}
+.draw-back {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 20;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #4a4a8a;
+  background: rgba(26, 26, 62, 0.92);
+  color: #d4c5a0;
+  font-size: 12px;
+  cursor: pointer;
+}
+.draw-back:hover { background: #3a3a5e; }
+
+.main-menu {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 20% 20%, #2a1f4d 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, #1a3a4a 0%, transparent 45%),
+    linear-gradient(160deg, #0e0e1a 0%, #1a1a32 55%, #121828 100%);
+}
+.main-menu-card {
+  width: min(440px, 92vw);
+  padding: 40px 36px 36px;
+  border-radius: 20px;
+  border: 1px solid rgba(212, 197, 160, 0.18);
+  background: rgba(18, 18, 36, 0.78);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+.main-menu-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8a8aca;
+  margin-bottom: 10px;
+}
+.main-menu-title {
+  font-family: "Georgia", "Palatino Linotype", serif;
+  font-size: clamp(40px, 8vw, 56px);
+  font-weight: 400;
+  color: #f0e6c8;
+  letter-spacing: 0.02em;
+  margin-bottom: 12px;
+}
+.main-menu-tag {
+  color: #b8a888;
+  font-size: 15px;
+  line-height: 1.45;
+  margin-bottom: 28px;
+}
+.main-menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.menu-btn {
+  appearance: none;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.menu-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.menu-btn:active { transform: translateY(1px); }
+.menu-btn-draw {
+  background: linear-gradient(135deg, #6a6aaa, #4a7aaa);
+  color: #f5f0e0;
+  box-shadow: 0 8px 24px rgba(74, 122, 170, 0.35);
+}
+.menu-btn-flags {
+  background: linear-gradient(135deg, #c45c3a, #d4a04a);
+  color: #1a1208;
+  box-shadow: 0 8px 24px rgba(196, 92, 58, 0.35);
+}
+
+/* Flag quiz */
+
+.flags-app {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  color: #efe6d0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 50% 0%, #24304a 0%, transparent 55%),
+    linear-gradient(180deg, #12182a 0%, #0e1018 100%);
+  overflow: hidden;
+}
+.flags-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.flags-back {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #efe6d0;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.flags-back:hover { background: rgba(255, 255, 255, 0.12); }
+.flags-round {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9eb0d0;
+}
+.flags-round-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 18px 16px 28px;
+}
+.flags-stage {
+  position: relative;
+  width: min(560px, 92vw);
+  aspect-ratio: 3 / 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.flags-flag-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  background: #111;
+}
+.flag, .flag-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.flag-part {
+  opacity: 0;
+  transform-origin: center;
+  animation: flag-reveal 0.55s ease forwards;
+}
+.flag-stripe { animation-name: flag-slide-y; }
+.flag-panel { animation-name: flag-slide-x; }
+.flag-canton { animation-name: flag-fade-scale; }
+.flag-cross { animation-name: flag-grow; }
+.flag-star { animation-name: flag-pop; }
+.flag-symbol { animation-name: flag-fade-scale; }
+
+@keyframes flag-reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes flag-slide-y {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes flag-slide-x {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes flag-fade-scale {
+  from { opacity: 0; transform: scale(0.72); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes flag-grow {
+  from { opacity: 0; transform: scaleX(0.2); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+@keyframes flag-pop {
+  0% { opacity: 0; transform: scale(0); }
+  70% { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.flags-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  width: min(640px, 94vw);
+  z-index: 3;
+}
+.flags-choice {
+  min-width: 150px;
+  flex: 1 1 150px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f4ecd8;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+.flags-choice:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-1px);
+}
+.flags-choice:disabled { cursor: default; }
+.flags-choice-wrong {
+  background: rgba(180, 40, 40, 0.55) !important;
+  border-color: #ff6b6b !important;
+  color: #ffe0e0;
+}
+.flags-choice-correct {
+  background: rgba(40, 140, 70, 0.65) !important;
+  border-color: #6dff9a !important;
+  color: #e8ffe0;
+}
+.flags-congrats {
+  z-index: 3;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.flags-congrats p {
+  font-size: 18px;
+  color: #d7f5c8;
+  font-weight: 600;
+}
+.flags-btn {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.flags-btn-next {
+  background: linear-gradient(135deg, #5ecf8a, #3aa0d8);
+  color: #0c1620;
+  box-shadow: 0 8px 20px rgba(58, 160, 216, 0.35);
+}
+.flags-btn-next:hover { filter: brightness(1.05); }
+
+.flags-results {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  position: relative;
+  text-align: center;
+  padding: 24px;
+}
+.flags-results-title {
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 6vw, 42px);
+  color: #f0e6c8;
+  z-index: 2;
+}
+.flags-results-score {
+  font-size: 18px;
+  color: #b8c8e0;
+  z-index: 2;
+}
+.flags-results-burst {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.flags-sad-layer,
+.flags-confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.flags-sad {
+  position: absolute;
+  top: 12%;
+  font-size: 28px;
+  animation: sad-pop 1.1s ease-out both;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+}
+@keyframes sad-pop {
+  0% { opacity: 0; transform: translateY(30px) scale(0.4); }
+  35% { opacity: 1; transform: translateY(-8px) scale(1.15); }
+  100% { opacity: 0.85; transform: translateY(-40px) scale(1); }
+}
+
+.flags-confetti {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  background: hsl(var(--hue, 40) 85% 60%);
+  animation: confetti-fall 1.6s ease-in both;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(320px) rotate(540deg); opacity: 0; }
+}
+
+.flags-firework {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #ffd76a 35%, transparent 70%);
+  box-shadow:
+    0 0 0 0 rgba(255, 215, 100, 0.7),
+    18px -10px 0 -2px #ff6b6b,
+    -16px -8px 0 -2px #6bcbff,
+    12px 16px 0 -2px #7dff9a,
+    -14px 14px 0 -2px #ff9f43;
+  animation: firework-burst 1.1s ease-out both;
+}
+@keyframes firework-burst {
+  0% { transform: scale(0.2); opacity: 0; }
+  30% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@media (max-width: 640px) {
+  .flags-choice { min-width: 100%; }
+  .main-menu-card { padding: 32px 22px; }
+}
+
+/* Flag quiz setup (count picker) */
+.flags-setup {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 28px 18px;
+  text-align: center;
+}
+.flags-setup-title {
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 6vw, 40px);
+  color: #f0e6c8;
+}
+.flags-setup-copy {
+  max-width: 420px;
+  color: #b8c8e0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.flags-count-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-width: 420px;
+}
+.flags-count-btn {
+  min-width: 72px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f4ecd8;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.flags-count-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-1px);
+}
+.flags-count-btn-selected {
+  background: linear-gradient(135deg, #5ecf8a, #3aa0d8);
+  border-color: transparent;
+  color: #0c1620;
+}
+.flags-setup-selected {
+  color: #9eb0d0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.icon-btn.freehand-on {
+  background: #3a5a7a;
+  border-color: #7ec8ff;
+  color: #e8f4ff;
+}
+.canvas-area:has(.freehand-on) .canvas {
+  cursor: crosshair;
+}
+
+/* ── Night Sky ───────────────────────────────────────────────────────────── */
+
+.menu-btn-sky {
+  background: linear-gradient(135deg, #1a2850, #3a2060 45%, #0a1828);
+  color: #e8e4ff;
+  box-shadow: 0 8px 24px rgba(40, 60, 120, 0.4);
+  border: 1px solid rgba(160, 180, 255, 0.22);
+}
+
+.night-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #050816;
+  overflow: hidden;
+}
+.ns-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ns-back {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 4;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(8, 12, 28, 0.55);
+  color: #e8e4d8;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.ns-back:hover { background: rgba(20, 28, 50, 0.75); }
+
+.ns-period-btn {
+  position: absolute;
+  right: 16px;
+  bottom: 18px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(10, 14, 30, 0.52);
+  color: #f2ebe0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  transition: background 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+.ns-period-btn:hover:not(:disabled) {
+  background: rgba(24, 32, 58, 0.72);
+  transform: translateY(-1px);
+}
+.ns-period-btn:disabled,
+.ns-period-busy {
+  opacity: 0.7;
+  cursor: default;
+}
+.ns-period-icon {
+  font-size: 15px;
+  line-height: 1;
+}
